@@ -23,6 +23,7 @@ final class LinkSession: NSObject, ObservableObject, WCSessionDelegate {
             self.flush()
             #else
             self.receive(session.receivedApplicationContext)
+            self.publishToWidget()
             #endif
         }
     }
@@ -32,7 +33,7 @@ final class LinkSession: NSObject, ObservableObject, WCSessionDelegate {
     func send() {
         card.sent = Date()
         pending = try? JSONEncoder().encode(card)
-        Card.storage.set(pending,forKey:"card")
+        if let data = pending { Card.save(data) }
         status = "Подключение…"
         flush()
     }
@@ -55,15 +56,29 @@ final class LinkSession: NSObject, ObservableObject, WCSessionDelegate {
     func receive(_ context: [String:Any]) {
         guard let data = context["card"] as? Data,
               let next = try? JSONDecoder().decode(Card.self,from:data) else { return }
-        Card.storage.set(data,forKey:"card")
-        card = next
-        WidgetCenter.shared.reloadAllTimelines()
+        // Do not overwrite a newer local card with an older queued context.
+        if let saved = Card.decoded(UserDefaults.standard.data(forKey:"card")),
+           saved.sent > next.sent {
+            card = Card.load()
+        } else {
+            card = next
+        }
+        publishToWidget()
+    }
+    func publishToWidget() {
+        guard let data = try? JSONEncoder().encode(card) else { return }
+        let shared = Card.save(data)
+        status = shared ? "" : "Нет доступа к виджету: проверь App Groups и подпись приложения часов и расширения."
+        if shared {
+            WidgetCenter.shared.reloadTimelines(ofKind:"WristScript")
+        }
     }
     #endif
 }
 
 @main struct WristScriptApp: App {
     @StateObject private var link = LinkSession()
+    @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
             #if os(iOS)
@@ -90,6 +105,10 @@ final class LinkSession: NSObject, ObservableObject, WCSessionDelegate {
                     }.multilineTextAlignment(.center)
                 }
             }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { link.publishToWidget() }
+            }
+            .onAppear { link.publishToWidget() }
             #endif
         }
     }

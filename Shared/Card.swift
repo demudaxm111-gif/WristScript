@@ -10,17 +10,47 @@ struct Card: Codable, Equatable {
     var day = true
     var sent = Date()
     static let group = "group.com.demudaxm.wristscript"
-    static var storage: UserDefaults {
+    static var sharedFile: URL? {
         #if os(watchOS)
-        return UserDefaults(suiteName: group) ?? .standard
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
+            .appendingPathComponent("card.json")
         #else
-        return .standard
+        return nil
         #endif
     }
+    static func decoded(_ data: Data?) -> Card? {
+        guard let data else { return nil }
+        return try? JSONDecoder().decode(Card.self, from: data)
+    }
+    // Read the same atomic file from the watch app and WidgetKit process.
+    // The old suite is read only for migration from version 1.
+    static func loadShared() -> Card? {
+        guard let file = sharedFile else { return nil }
+        let current = decoded(try? Data(contentsOf: file))
+        let legacy = decoded(UserDefaults(suiteName: group)?.data(forKey: "card"))
+        return [current, legacy].compactMap { $0 }.max { $0.sent < $1.sent }
+    }
     static func load() -> Card {
-        guard let data = storage.data(forKey: "card"),
-              let result = try? JSONDecoder().decode(Card.self, from: data) else { return Card() }
-        return result
+        let local = decoded(UserDefaults.standard.data(forKey: "card"))
+        #if os(watchOS)
+        return [local, loadShared()].compactMap { $0 }.max { $0.sent < $1.sent } ?? Card()
+        #else
+        return local ?? Card()
+        #endif
+    }
+    @discardableResult
+    static func save(_ data: Data) -> Bool {
+        guard decoded(data) != nil else { return false }
+        UserDefaults.standard.set(data, forKey: "card")
+        #if os(watchOS)
+        guard let file = sharedFile else { return false }
+        do {
+            try data.write(to: file, options: .atomic)
+            return true
+        } catch { return false }
+        #else
+        return true
+        #endif
     }
     func resolved(_ date: Date) -> Card {
         guard day, let interval = Calendar.current.dateInterval(of: .day, for: date) else { return self }

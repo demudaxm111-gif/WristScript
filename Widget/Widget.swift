@@ -4,15 +4,23 @@ import WidgetKit
 struct Entry: TimelineEntry {
     let date: Date
     let card: Card
+    var storageUnavailable = false
 }
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(date:.now, card:Card().resolved(.now)) }
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-        completion(Entry(date:.now,card:Card.load().resolved(.now)))
+        let now = Date()
+        completion(Entry(date:now,card:(Card.loadShared() ?? Card()).resolved(now),
+                         storageUnavailable:Card.sharedFile == nil))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        let c = Card.load()
         let start = Date()
+        guard Card.sharedFile != nil else {
+            completion(Timeline(entries:[Entry(date:start,card:Card(),storageUnavailable:true)],
+                                policy:.after(start.addingTimeInterval(900))))
+            return
+        }
+        let c = Card.loadShared() ?? Card()
         if let rows = c.lessons {
             let cal = Calendar.current
             var dates: Set<Date> = [start]
@@ -36,9 +44,22 @@ struct Face: View {
     @Environment(\.widgetFamily) var family
     let card: Card
     let now: Date
+    let storageUnavailable: Bool
     var body: some View {
         Group {
-            if let rows = card.lessons, let slot = Slot.upcoming(rows,at:now).first {
+            if storageUnavailable {
+                switch family {
+                case .accessoryCircular:
+                    Image(systemName:"exclamationmark.triangle")
+                case .accessoryInline:
+                    Text("WristScript: нет доступа")
+                default:
+                    VStack(alignment:.leading,spacing:2) {
+                        Label("Нет доступа",systemImage:"exclamationmark.triangle").font(.caption.bold())
+                        Text("Проверь App Groups").font(.caption2)
+                    }
+                }
+            } else if let rows = card.lessons, let slot = Slot.upcoming(rows,at:now).first {
                 switch family {
                 case .accessoryCircular:
                     VStack(spacing:0) {
@@ -62,7 +83,7 @@ struct Face: View {
 @main struct WristWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind:"WristScript", provider:Provider()) { entry in
-            Face(card:entry.card,now:entry.date)
+            Face(card:entry.card,now:entry.date,storageUnavailable:entry.storageUnavailable)
         }.configurationDisplayName("WristScript")
          .description("Расписание, карточка или прогресс дня.")
          .supportedFamilies([.accessoryCircular,.accessoryRectangular,.accessoryInline])
