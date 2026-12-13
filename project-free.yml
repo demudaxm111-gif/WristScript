@@ -1,0 +1,90 @@
+name: WristScript
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: 3
+    MARKETING_VERSION: "1.2"
+    INFOPLIST_KEY_CFBundleDisplayName: WristScript
+targets:
+  WristScript:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - AppFree
+      - Shared/Lessons.swift
+      - Shared/SchoolView.swift
+      - FreeShared/Schedule.swift
+      - path: FreeShared/PersonalSchedule.json
+        buildPhase: resources
+      - Phone.xcassets
+    info:
+      path: Phone.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [wristscript]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.demudaxm.wristscript
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    dependencies:
+      - target: WristWatch
+        link: false
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Watch
+  WristWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - AppFree
+      - Shared/Lessons.swift
+      - Shared/SchoolView.swift
+      - FreeShared/Schedule.swift
+      - path: FreeShared/PersonalSchedule.json
+        buildPhase: resources
+      - Watch.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.demudaxm.wristscript.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.demudaxm.wristscript
+    dependencies:
+      - target: WristWidget
+        link: false
+        embed: true
+  WristWidget:
+    platform: watchOS
+    type: app-extension
+    deploymentTarget: "10.0"
+    sources:
+      - WidgetFree
+      - Shared/Lessons.swift
+      - Shared/SchoolView.swift
+      - FreeShared/Schedule.swift
+      - path: FreeShared/PersonalSchedule.json
+        buildPhase: resources
+    info:
+      path: WidgetInfo.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.demudaxm.wristscript.watchkitapp.widget
+        TARGETED_DEVICE_FAMILY: "4"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+schemes:
+  WristScript:
+    build:
+      targets:
+        WristScript: all
