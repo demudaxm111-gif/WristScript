@@ -1,5 +1,14 @@
 name: WristScript Free 1.2
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'AppFree/**'
+      - 'WidgetFree/**'
+      - 'FreeShared/**'
+      - 'Shared/**'
+      - 'project-free.yml'
+      - '.github/workflows/free.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -8,21 +17,26 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare private timetable
-        env:
-          WRISTSCRIPT_PERSONAL: ${{ secrets.WRISTSCRIPT_PERSONAL }}
-        run: python3 Scripts/personal.py
+      - name: Validate bundled schedule
+        run: |
+          cat > "$RUNNER_TEMP/main.swift" <<'SWIFT'
+          import Foundation
+          let data = try Data(contentsOf: URL(fileURLWithPath: "FreeShared/PersonalSchedule.json"))
+          let lessons = try Lesson.decode(data)
+          precondition(lessons.count == 35)
+          let monday = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 13, minute: 20))!
+          precondition(Slot.upcoming(lessons, at: monday).first?.lesson == lessons.first)
+          print("Schedule validated")
+          SWIFT
+          xcrun swiftc Shared/Lessons.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/tests"
+          "$RUNNER_TEMP/tests"
       - name: Build unsigned free edition
         run: |
           set -euo pipefail
           python3 icons.py
           command -v xcodegen || brew install xcodegen
           xcodegen generate --spec project-free.yml
-          # Never publish build logs containing private bundle resources.
-          if ! xcodebuild -project WristScript.xcodeproj -scheme WristScript -destination 'generic/platform=iOS' -configuration Release -derivedDataPath out CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/free-build.log" 2>&1; then
-            echo "Free Edition compilation failed."
-            exit 1
-          fi
+          xcodebuild -project WristScript.xcodeproj -scheme WristScript -destination 'generic/platform=iOS' -configuration Release -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           ditto out/Build/Products/Release-iphoneos/WristScript.app Payload/WristScript.app
           watch=Payload/WristScript.app/Watch/WristWatch.app
@@ -32,19 +46,12 @@ jobs:
           for bundle in Payload/WristScript.app "$watch" "$widget"; do
             cmp FreeShared/PersonalSchedule.json "$bundle/PersonalSchedule.json"
           done
-          zip -qry WristScript.ipa Payload
-          unzip -tq WristScript.ipa >/dev/null
-      - name: Encrypt IPA before upload
-        run: |
-          set -euo pipefail
-          command -v 7zz || brew install sevenzip
-          password=$(cat "$RUNNER_TEMP/wristscript-password")
-          7zz a -t7z -mhe=on -p"$password" WristScript-Free-1.2.7z WristScript.ipa >/dev/null
-          7zz t -p"$password" WristScript-Free-1.2.7z >/dev/null
+          zip -qry WristScript-Free-1.2.ipa Payload
+          unzip -tq WristScript-Free-1.2.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: WristScript-Free-1.2-encrypted
-          path: WristScript-Free-1.2.7z
+          name: WristScript-Free-1.2
+          path: WristScript-Free-1.2.ipa
           if-no-files-found: error
   release:
     needs: build
@@ -55,15 +62,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: WristScript-Free-1.2-encrypted
-      - name: Publish encrypted archive
+          name: WristScript-Free-1.2
+      - name: Publish public IPA
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if gh release view v1.2-free >/dev/null 2>&1; then
-            gh release upload v1.2-free WristScript-Free-1.2.7z --clobber
+            gh release upload v1.2-free WristScript-Free-1.2.ipa --clobber
           else
-            gh release create v1.2-free WristScript-Free-1.2.7z --target "$GITHUB_SHA" --title "WristScript 1.2 Free" --notes "Personal schedule edition without App Groups. Encrypted 7z archive contains an unsigned IPA. Use your private archive password to extract before signing."
+            gh release create v1.2-free WristScript-Free-1.2.ipa --target "$GITHUB_SHA" --title "WristScript 1.2 Free" --notes "Unsigned IPA with built-in weekly schedule. No App Groups, no password. Sign before installation."
           fi

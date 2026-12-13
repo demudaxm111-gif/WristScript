@@ -1,0 +1,282 @@
+[
+  {
+    "day": 1,
+    "subject": "Информатика",
+    "room": "3.25",
+    "icon": "💻",
+    "start": 800,
+    "end": 840
+  },
+  {
+    "day": 1,
+    "subject": "Русский язык",
+    "room": "13",
+    "icon": "✍️",
+    "start": 850,
+    "end": 890
+  },
+  {
+    "day": 1,
+    "subject": "Биология",
+    "room": "17",
+    "icon": "🧬",
+    "start": 910,
+    "end": 950
+  },
+  {
+    "day": 1,
+    "subject": "ПРМЗ",
+    "room": "10",
+    "icon": "🧮",
+    "start": 970,
+    "end": 1010
+  },
+  {
+    "day": 1,
+    "subject": "Разговоры",
+    "room": "3.23",
+    "icon": "💬",
+    "start": 1020,
+    "end": 1060
+  },
+  {
+    "day": 1,
+    "subject": "История",
+    "room": "18",
+    "icon": "🏛️",
+    "start": 1070,
+    "end": 1110
+  },
+  {
+    "day": 2,
+    "subject": "Информатика",
+    "room": "3.25",
+    "icon": "💻",
+    "start": 800,
+    "end": 840
+  },
+  {
+    "day": 2,
+    "subject": "Русский язык",
+    "room": "13",
+    "icon": "✍️",
+    "start": 850,
+    "end": 890
+  },
+  {
+    "day": 2,
+    "subject": "Английсикй",
+    "room": "3.23",
+    "icon": "🇬🇧",
+    "start": 910,
+    "end": 950
+  },
+  {
+    "day": 2,
+    "subject": "Литература",
+    "room": "13",
+    "icon": "📖",
+    "start": 970,
+    "end": 1010
+  },
+  {
+    "day": 2,
+    "subject": "Русский язык",
+    "room": "13",
+    "icon": "✍️",
+    "start": 1020,
+    "end": 1060
+  },
+  {
+    "day": 2,
+    "subject": "Изо",
+    "room": "4.30",
+    "icon": "🎨",
+    "start": 1070,
+    "end": 1110
+  },
+  {
+    "day": 3,
+    "subject": "Английский",
+    "room": "3.23",
+    "icon": "🇬🇧",
+    "start": 750,
+    "end": 790
+  },
+  {
+    "day": 3,
+    "subject": "Русский язык",
+    "room": "13",
+    "icon": "✍️",
+    "start": 800,
+    "end": 840
+  },
+  {
+    "day": 3,
+    "subject": "Математика",
+    "room": "10",
+    "icon": "➗",
+    "start": 850,
+    "end": 890
+  },
+  {
+    "day": 3,
+    "subject": "Математика",
+    "room": "10",
+    "icon": "➗",
+    "start": 910,
+    "end": 950
+  },
+  {
+    "day": 3,
+    "subject": "Горизонты",
+    "room": "4.29",
+    "icon": "🧭",
+    "start": 970,
+    "end": 1010
+  },
+  {
+    "day": 3,
+    "subject": "Физра",
+    "room": "",
+    "icon": "⚽",
+    "start": 1020,
+    "end": 1060
+  },
+  {
+    "day": 4,
+    "subject": "Литература",
+    "room": "13",
+    "icon": "📖",
+    "start": 750,
+    "end": 790
+  },
+  {
+    "day": 4,
+    "subject": "Русский язык",
+    "room": "13",
+    "icon": "✍️",
+    "start": 800,
+    "end": 840
+  },
+  {
+    "day": 4,
+    "subject": "География",
+    "room": "спортзал №1",
+    "icon": "🌍",
+    "start": 850,
+    "end": 890
+  },
+  {
+    "day": 4,
+    "subject": "Математика",
+    "room": "10",
+    "icon": "➗",
+    "start": 910,
+    "end": 950
+  },
+  {
+    "day": 4,
+    "subject": "Мат.Логика",
+    "room": "10",
+    "icon": "📐",
+    "start": 970,
+    "end": 1010
+  },
+  {
+    "day": 4,
+    "subject": "История",
+    "room": "17",
+    "icon": "🏛️",
+    "start": 1020,
+    "end": 1060
+  },
+  {
+    "day": 5,
+    "subject": "Русский язык",
+    "room": "13",
+    "icon": "✍️",
+    "start": 800,
+    "end": 840
+  },
+  {
+    "day": 5,
+    "subject": "Физра",
+    "room": "",
+    "icon": "⚽",
+    "start": 850,
+    "end": 890
+  },
+  {
+    "day": 5,
+    "subject": "Математика",
+    "room": "3",
+    "icon": "➗",
+    "start": 910,
+    "end": 950
+  },
+  {
+    "day": 5,
+    "subject": "Английский язык",
+    "room": "3.23",
+    "icon": "🇬🇧",
+    "start": 970,
+    "end": 1010
+  },
+  {
+    "day": 5,
+    "subject": "Труд",
+    "room": "1",
+    "icon": "🛠️",
+    "start": 1020,
+    "end": 1060
+  },
+  {
+    "day": 5,
+    "subject": "Труд",
+    "room": "1",
+    "icon": "🛠️",
+    "start": 1070,
+    "end": 1110
+  },
+  {
+    "day": 6,
+    "subject": "Математика",
+    "room": "10",
+    "icon": "➗",
+    "start": 510,
+    "end": 550
+  },
+  {
+    "day": 6,
+    "subject": "Литература",
+    "room": "13",
+    "icon": "📖",
+    "start": 560,
+    "end": 600
+  },
+  {
+    "day": 6,
+    "subject": "ПРМЗ",
+    "room": "10",
+    "icon": "🧮",
+    "start": 610,
+    "end": 650
+  },
+  {
+    "day": 6,
+    "subject": "Музыка",
+    "room": "1а",
+    "icon": "🎵",
+    "start": 670,
+    "end": 710
+  },
+  {
+    "day": 6,
+    "subject": "История",
+    "room": "17",
+    "icon": "🏛️",
+    "start": 720,
+    "end": 760
+  }
+]
