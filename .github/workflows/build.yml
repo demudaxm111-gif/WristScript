@@ -1,5 +1,8 @@
 name: WristScript IPA
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -7,6 +10,19 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Test lesson transitions with synthetic data
+        run: |
+          cat > "$RUNNER_TEMP/main.swift" <<'SWIFT'
+          import Foundation
+          let row = Lesson(day:1,subject:"Demo",room:"",icon:"*",start:540,end:600)
+          let monday = Calendar.current.date(from:DateComponents(year:2026,month:12,day:14,hour:9))!
+          let rows = try Lesson.decode(JSONEncoder().encode([row]))
+          precondition(Slot.upcoming(rows,at:monday).first?.id == monday)
+          precondition(Slot.upcoming(rows,at:monday.addingTimeInterval(3600)).first?.offset == 7)
+          precondition(Slot.upcoming(rows,at:monday.addingTimeInterval(-86400)).first?.offset == 1)
+          SWIFT
+          xcrun swiftc Shared/Lessons.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/tests"
+          "$RUNNER_TEMP/tests"
       - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
