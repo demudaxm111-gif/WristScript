@@ -1,4 +1,4 @@
-name: WristScript Free 1.2
+name: WristScript Free 1.3
 on:
   push:
     branches: [main]
@@ -26,7 +26,10 @@ jobs:
           precondition(lessons.count == 35)
           let monday = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 13, minute: 20))!
           precondition(Slot.upcoming(lessons, at: monday).first?.lesson == lessons.first)
-          print("Schedule validated")
+          precondition(lessons.first?.inlineTitle == "Инф 3.25")
+          precondition(lessons.allSatisfy { $0.inlineTitle.count <= 9 })
+          precondition(lessons.allSatisfy { !$0.compactSubject.isEmpty })
+          print("Schedule and compact complication validated")
           SWIFT
           xcrun swiftc Shared/Lessons.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/tests"
           "$RUNNER_TEMP/tests"
@@ -46,12 +49,12 @@ jobs:
           for bundle in Payload/WristScript.app "$watch" "$widget"; do
             cmp FreeShared/PersonalSchedule.json "$bundle/PersonalSchedule.json"
           done
-          zip -qry WristScript-Free-1.2.ipa Payload
-          unzip -tq WristScript-Free-1.2.ipa
+          zip -qry WristScript-Free-1.3.ipa Payload
+          unzip -tq WristScript-Free-1.3.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: WristScript-Free-1.2
-          path: WristScript-Free-1.2.ipa
+          name: WristScript-Free-1.3
+          path: WristScript-Free-1.3.ipa
           if-no-files-found: error
   release:
     needs: build
@@ -62,15 +65,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: WristScript-Free-1.2
+          name: WristScript-Free-1.3
       - name: Publish public IPA
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if gh release view v1.2-free >/dev/null 2>&1; then
-            gh release upload v1.2-free WristScript-Free-1.2.ipa --clobber
+          if gh release view v1.3-free >/dev/null 2>&1; then
+            gh release upload v1.3-free WristScript-Free-1.3.ipa --clobber
           else
-            gh release create v1.2-free WristScript-Free-1.2.ipa --target "$GITHUB_SHA" --title "WristScript 1.2 Free" --notes "Unsigned IPA with built-in weekly schedule. No App Groups, no password. Sign before installation."
+            gh release create v1.3-free WristScript-Free-1.3.ipa --target "$GITHUB_SHA" --title "WristScript 1.3 Free" --notes "Unsigned IPA with built-in weekly schedule and compact subject + room text for Photos watch faces. Full details on rectangular complications. No App Groups. Sign before installation."
           fi

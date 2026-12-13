@@ -11,7 +11,7 @@ import SwiftUI
                         } else {
                             SchoolView(rows: BundledSchedule.lessons, now: tick.date)
                         }
-                        Text("WristScript Free · 1.2")
+                        Text("WristScript Free · 1.3")
                             .font(.caption2).foregroundStyle(.secondary)
                         #if os(watchOS)
                         Text("Зажми циферблат → Изменить → Расширения → WristScript")

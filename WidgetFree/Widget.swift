@@ -39,7 +39,7 @@ struct Face: View {
                             .font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
                     }
                 case .accessoryInline:
-                    Text(slot.lesson.subject + " " + slot.lesson.room)
+                    Text(slot.lesson.inlineTitle)
                 default:
                     LessonFace(slot: slot, now: now)
                 }

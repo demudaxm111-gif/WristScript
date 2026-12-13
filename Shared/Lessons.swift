@@ -88,3 +88,39 @@ extension Lesson {
         return try decode(JSONEncoder().encode(rows))
     }
 }
+
+// Compact text for the one-line watch-face complication. Full lesson titles
+// remain available in the rectangular complication and the app.
+extension Lesson {
+    var compactSubject: String {
+        switch subject {
+        case "Информатика": return "Инф"
+        case "Русский язык": return "Рус"
+        case "Биология": return "Био"
+        case "ПРМЗ": return "ПРМЗ"
+        case "Разговоры": return "Разг"
+        case "История": return "Ист"
+        case "Английсикй": return "Анг"
+        case "Английский": return "Анг"
+        case "Английский язык": return "Анг"
+        case "Литература": return "Лит"
+        case "Изо": return "ИЗО"
+        case "Математика": return "Мат"
+        case "Горизонты": return "Гор"
+        case "Физра": return "Физ"
+        case "География": return "Гео"
+        case "Мат.Логика": return "Лог"
+        case "Труд": return "Труд"
+        case "Музыка": return "Муз"
+        default: return String(subject.prefix(3))
+        }
+    }
+    var compactRoom: String {
+        if room == "спортзал №1" { return "зал1" }
+        return room.count <= 4 ? room : ""
+    }
+    var inlineTitle: String {
+        let detail = compactRoom.isEmpty ? String(times.prefix(5)) : compactRoom
+        return compactSubject + " " + detail
+    }
+}
