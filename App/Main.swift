@@ -147,16 +147,16 @@ struct Editor: View {
                     Text("Открой WristScript на часах. Удерживай циферблат, нажми «Изменить», смахни до расширений и выбери WristScript в свободной ячейке.")
                 }
             }.navigationTitle("WristScript").tint(.mint).preferredColorScheme(.dark)
-        }.fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+        }.fileImporter(isPresented:$importing,allowedContentTypes:[.data]) { result in
             do {
                 let url = try result.get()
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                let rows = try Lesson.decode(Data(contentsOf:url))
+                let rows = try Lesson.imported(Data(contentsOf:url))
                 link.card = Card()
                 link.card.lessons = rows
                 link.status = "Уроков: \(rows.count). Нажми «Отправить на часы»."
-            } catch { link.status = "Не удалось открыть расписание. Выбери файл JSON." }
+            } catch { link.status = "Не удалось открыть расписание. Выбери .scriptable или JSON." }
         }.onOpenURL { url in
             if let next = Card(url:url) {
                 link.card = next

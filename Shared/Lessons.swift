@@ -48,3 +48,43 @@ struct Slot: Identifiable {
         return result
     }
 }
+
+// Read only literal timetable rows. Never evaluate imported JavaScript.
+extension Lesson {
+    static func imported(_ data: Data) throws -> [Lesson] {
+        if let rows = try? decode(data) { return rows }
+        guard data.count < 1000000,
+              let source = (try JSONSerialization.jsonObject(with:data) as? [String:Any])?["script"] as? String else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        func matches(_ pattern: String, _ input: String) throws -> [[String]] {
+            let regex = try NSRegularExpression(pattern:pattern)
+            let ns = input as NSString
+            return regex.matches(in:input,range:NSRange(location:0,length:ns.length)).map { match in
+                (1..<match.numberOfRanges).map { ns.substring(with:match.range(at:$0)) }
+            }
+        }
+        func block(_ key: String) throws -> String {
+            try matches(#"(?s)const\s+"# + key + #"\s*=\s*(.*?);"#,source).first?.first ?? ""
+        }
+        func times(_ key: String) throws -> [[String]] {
+            try matches(#"\[\s*"(\d{1,2}):(\d\d)"\s*,\s*"(\d{1,2}):(\d\d)"\s*\]"#,block(key))
+        }
+        let week = try times("TIMES_WEEK")
+        let weekend = try times("TIMES_SAT")
+        let themes = try matches(#""([^"\n]+)"\s*:\s*\{\s*e:\s*"([^"]+)""#,block("THEMES"))
+        var rows = [Lesson]()
+        for day in try matches(#"(?ms)^\s*([1-6]):\s*\[(.*?)^\s*\],"#,block("SCHEDULE")) {
+            let table = day[0] == "6" ? weekend : week
+            for row in try matches(#"\[\s*([1-9])\s*,\s*"([^"]+)"\s*,\s*"([^"]*)"\s*\]"#,day[1]) {
+                let index = (Int(row[0]) ?? 0)-1
+                guard table.indices.contains(index) else { throw CocoaError(.fileReadCorruptFile) }
+                let t = table[index].compactMap { Int($0) }
+                guard t.count == 4 else { throw CocoaError(.fileReadCorruptFile) }
+                let icon = themes.first { $0[0] == row[1] }?[1] ?? themes.first { row[1].hasPrefix($0[0]+" ") }?[1] ?? "📚"
+                rows.append(Lesson(day:Int(day[0]) ?? 0,subject:row[1],room:row[2],icon:icon,start:t[0]*60+t[1],end:t[2]*60+t[3]))
+            }
+        }
+        return try decode(JSONEncoder().encode(rows))
+    }
+}
