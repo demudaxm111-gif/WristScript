@@ -115,10 +115,7 @@ struct Editor: View {
                     TimelineView(.everyMinute) { tick in
                         let c = link.card.resolved(tick.date)
                         HStack(spacing:20) {
-                            if let lessons = c.lessons {
-                            SchoolView(rows:lessons,now:tick.date)
-                        } else {
-                        Dial(c:c).frame(width:68,height:68)
+                            Dial(c:c).frame(width:68,height:68)
                             Panel(c:c)
                         }.padding(.vertical,12)
                     }
